@@ -76,6 +76,12 @@ variable "assign_public_ip" {
   default     = false
 }
 
+variable "claude_code_version" {
+  description = "Claude Code version installed natively on the jumphost (e.g. 2.1.89)."
+  type        = string
+  default     = "2.1.89"
+}
+
 variable "sa_project_roles" {
   description = "Project-level roles granted to the jumphost service account."
   type        = list(string)

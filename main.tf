@@ -1,5 +1,25 @@
 locals {
   network_tag = "${var.name}-iap-ssh"
+
+  # Runs as root on every boot. Installs git from apt and Claude Code via the
+  # native installer into /opt, exposing the binary system-wide at /usr/local/bin/claude.
+  startup_script = <<-EOT
+    #!/bin/bash
+    set -euo pipefail
+
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update
+    apt-get install -y git
+
+    CLAUDE_CODE_VERSION="${var.claude_code_version}"
+    CLAUDE_CODE_HOME=/opt/claude-code
+    if ! "$CLAUDE_CODE_HOME/.local/bin/claude" --version 2>/dev/null | grep -q "$CLAUDE_CODE_VERSION"; then
+      mkdir -p "$CLAUDE_CODE_HOME"
+      curl -fsSL https://claude.ai/install.sh | HOME="$CLAUDE_CODE_HOME" bash -s "$CLAUDE_CODE_VERSION"
+      chmod -R a+rX "$CLAUDE_CODE_HOME"
+    fi
+    ln -sfn "$CLAUDE_CODE_HOME/.local/bin/claude" /usr/local/bin/claude
+  EOT
 }
 
 # ---------------------------------------------------------------------------
@@ -95,6 +115,7 @@ resource "google_compute_instance" "jumphost" {
   metadata = {
     enable-oslogin         = "TRUE"
     block-project-ssh-keys = "TRUE"
+    startup-script         = local.startup_script
   }
 
   shielded_instance_config {
