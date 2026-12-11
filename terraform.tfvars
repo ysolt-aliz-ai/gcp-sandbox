@@ -6,6 +6,8 @@ zone       = "europe-west1-b"
 network    = "default"
 subnetwork = "default"
 
+assign_public_ip = true
+
 iap_users = [
   "user:zsolt.molnar@aliz.ai",
 ]
